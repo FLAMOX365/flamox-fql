@@ -5091,7 +5091,7 @@ __metadata:
     eslint-config-prettier: "npm:10.1.9"
     husky: "npm:9.1.7"
     jsdom: "npm:31.0.1"
-    jsonc-eslint-parser: "npm:3.3.1"
+    jsonc-eslint-parser: "npm:3.3.2"
     lint-staged: "npm:17.6.3"
     nx: "npm:24.1.0"
     prettier: "npm:3.10.1"
@@ -5567,14 +5567,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jsonc-eslint-parser@npm:3.3.1":
-  version: 3.3.1
-  resolution: "jsonc-eslint-parser@npm:3.3.1"
+"jsonc-eslint-parser@npm:3.3.2":
+  version: 3.3.2
+  resolution: "jsonc-eslint-parser@npm:3.3.2"
   dependencies:
     acorn: "npm:^8.5.0"
     eslint-visitor-keys: "npm:^5.0.0"
     verkit: "npm:^0.5.0"
-  checksum: 10c0/1c7ebcc154ce7ff87c9961ecc9d91d47565095da6974b98abd30905f9e525ef38bcb96f015cb7513f0a5c8f5ec61adb18cea9c259e66eacdef357a73b1cdae2e
+  checksum: 10c0/9806a4afcc49d636dd839a0873dde33b97c58d7b7e5499ceaefd137c8d573a4d9da370b104040b5fbf6b5e783f78fb502cf816e6d1d1a2e11bdedc8f0911faa8
   languageName: node
   linkType: hard
 
