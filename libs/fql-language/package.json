@@ -1,7 +1,7 @@
 {
     "name": "@flamox365/fql-language",
     "version": "0.0.0",
-    "description": "Pure, deterministic parser, validator and formatter for the Flamenco Query Language (FQL).",
+    "description": "Pure, deterministic parser, validator and formatter for the Flamox Query Language (FQL).",
     "keywords": [
         "fql",
         "query-language",

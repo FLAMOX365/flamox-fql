@@ -1,0 +1,42 @@
+{
+    "name": "monaco-fql",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/monaco-fql/src",
+    "projectType": "library",
+    "tags": ["lib"],
+    "targets": {
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/monaco-fql",
+                "tsConfig": "libs/monaco-fql/tsconfig.lib.json",
+                "packageJson": "libs/monaco-fql/package.json",
+                "main": "libs/monaco-fql/src/index.ts",
+                "assets": [
+                    "libs/monaco-fql/*.md",
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    }
+                ]
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "tsc --noEmit -p libs/monaco-fql/tsconfig.spec.json"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/monaco-fql"
+            }
+        }
+    }
+}

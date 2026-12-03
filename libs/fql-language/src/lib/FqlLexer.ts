@@ -9,6 +9,8 @@ import { keywords } from './keywords.js';
 export interface IScanResult {
     readonly tokens: ReadonlyArray<IFqlToken>;
     readonly diagnostics: ReadonlyArray<IFqlDiagnostic>;
+    /** Whether the text ends inside a comment, string or quoted identifier. */
+    readonly open: boolean;
 }
 
 interface IPosition {
@@ -26,6 +28,7 @@ export class FqlLexer {
     private _offset = 0;
     private _line = 1;
     private _column = 1;
+    private _open = false;
 
     // #endregion
 
@@ -72,13 +75,14 @@ export class FqlLexer {
             line: this._line,
             column: this._column,
         });
-        return { tokens: this._tokens, diagnostics: this._diagnostics };
+        return { tokens: this._tokens, diagnostics: this._diagnostics, open: this._open };
     }
 
     private readLineComment(): void {
         while (this._offset < this._source.length && this.peek() !== '\n' && this.peek() !== '\r' && this.peek() !== '\u2028' && this.peek() !== '\u2029') {
             this.advance();
         }
+        this._open = this._offset >= this._source.length;
     }
 
     private readBlockComment(): void {
@@ -93,6 +97,7 @@ export class FqlLexer {
             }
             this.advance();
         }
+        this._open = true;
         this.addDiagnostic('FQL_LEX', 'Unterminated block comment.', position);
     }
 
@@ -120,6 +125,7 @@ export class FqlLexer {
             }
             value += escaped;
         }
+        this._open = true;
         this.addDiagnostic('FQL_LEX', 'Unterminated string.', position);
     }
 
@@ -156,6 +162,7 @@ export class FqlLexer {
             }
             value += character;
         }
+        this._open = true;
         this.addDiagnostic('FQL_LEX', 'Unterminated quoted identifier.', position);
     }
 
@@ -172,6 +179,7 @@ export class FqlLexer {
     private readEscape(position: IPosition): string | null {
         const escaped = this.peek();
         if (escaped === '') {
+            this._open = true;
             this.addDiagnostic('FQL_LEX', 'Unterminated escape sequence.', position);
             return null;
         }

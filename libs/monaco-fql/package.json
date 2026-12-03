@@ -1,0 +1,55 @@
+{
+    "name": "@flamox365/monaco-fql",
+    "version": "0.0.0",
+    "description": "Monaco Editor support for the Flamox Query Language (FQL): highlighting, completion and diagnostics.",
+    "keywords": [
+        "fql",
+        "monaco",
+        "monaco-editor",
+        "editor",
+        "syntax-highlighting"
+    ],
+    "homepage": "https://github.com/FLAMOX365/flamox-fql#readme",
+    "bugs": {
+        "url": "https://github.com/FLAMOX365/flamox-fql/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/FLAMOX365/flamox-fql.git",
+        "directory": "libs/monaco-fql"
+    },
+    "license": "MIT",
+    "type": "module",
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "import": "./src/index.js",
+            "default": "./src/index.js"
+        }
+    },
+    "files": [
+        "src/**/*.js",
+        "src/**/*.d.ts",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "dependencies": {
+        "@flamox365/fql-language": "workspace:^"
+    },
+    "peerDependencies": {
+        "monaco-editor": ">=0.52.0"
+    },
+    "devDependencies": {
+        "monaco-editor": "0.58.0"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "public"
+    }
+}

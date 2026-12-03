@@ -2,7 +2,7 @@
 
 **Describe a report as text.**
 
-FQL (Flamenco Query Language) is a small, declarative language for report queries. A document names the data sources, joins, filters, groupings, measures, sorting and visualization of one report. FQL is neither SQL nor GraphQL: it never touches a database, and your application decides which data a query may read.
+FQL (Flamox Query Language) is a small, declarative language for report queries. A document names the data sources, joins, filters, groupings, measures, sorting and visualization of one report. FQL is neither SQL nor GraphQL: it never touches a database, and your application decides which data a query may read.
 
 [![CI](https://github.com/FLAMOX365/flamox-fql/actions/workflows/release.yml/badge.svg)](https://github.com/FLAMOX365/flamox-fql/actions/workflows/release.yml)
 ![Node.js 22.18+](https://img.shields.io/badge/Node.js-22.18%2B-417E38?style=flat-square)
@@ -28,8 +28,9 @@ VISUALIZE BAR CATEGORY created_month VALUE revenue;
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | [`@flamox365/fql-language`](libs/fql-language/README.md)               | Parser, validator and formatter. Runs in Node.js and in the browser.          |
 | [`@flamox365/codemirror-lang-fql`](libs/codemirror-lang-fql/README.md) | CodeMirror 6 language support: highlighting, folding, completion, diagnostics |
+| [`@flamox365/monaco-fql`](libs/monaco-fql/README.md)                   | Monaco Editor support: highlighting, completion, diagnostics                  |
 
-Both packages always share one version. The [language reference](docs/language.md) describes the grammar and its limits.
+All packages always share one version. The [language reference](docs/language.md) describes the grammar and its limits.
 
 ## Install
 
@@ -73,7 +74,7 @@ yarn verify
 
 ## Releases
 
-Every merge into `main` publishes a patch release of both packages after the checks pass on Linux, macOS and Windows. Versions come from Git tags; the version in the source manifests is only a placeholder. Run the _Release FQL packages_ workflow by hand for a minor or major release.
+Every merge into `main` publishes a patch release of all packages after the checks pass on Linux, macOS and Windows. Versions come from Git tags; the version in the source manifests is only a placeholder. Run the _Release FQL packages_ workflow by hand for a minor or major release.
 
 ## License
 

@@ -22,6 +22,7 @@ const version = '1.2.3';
 const identities = [
     { name: '@flamox365/codemirror-lang-fql', sourceRoot: 'libs/codemirror-lang-fql' },
     { name: '@flamox365/fql-language', sourceRoot: 'libs/fql-language' },
+    { name: '@flamox365/monaco-fql', sourceRoot: 'libs/monaco-fql' },
 ];
 let root;
 let metadata;
@@ -177,8 +178,8 @@ describe('exact public registry publication', () => {
         // Act
         await verifyPublishedPackages(selected);
         // Assert
-        expect(printed()).toContain('Verified 2 public FQL packages');
-        expect(fetchMock).toHaveBeenCalledTimes(6);
+        expect(printed()).toContain('Verified 3 public FQL packages');
+        expect(fetchMock).toHaveBeenCalledTimes(9);
         expect(cli).not.toHaveBeenCalled();
         for (const [url, request] of fetchMock.mock.calls)
             expect(request).toMatchObject({
@@ -209,7 +210,7 @@ describe('exact public registry publication', () => {
             const result = verifyPublishedPackages(options());
             // Assert
             await expect(result).rejects.toThrow('Published package verification failed');
-            expect(printed()).not.toContain('Verified 2');
+            expect(printed()).not.toContain('Verified 3');
         },
     );
 
@@ -362,7 +363,7 @@ describe('bounded GitHub archive redirects', () => {
         expect(registryCall[1].headers.Authorization).toBe('Bearer synthetic-node-token');
         expect(cdnCall[1].headers).not.toHaveProperty('Authorization');
         expect(cdnCall[1].redirect).toBe('manual');
-        expect(printed()).toContain('Verified 2 public FQL packages');
+        expect(printed()).toContain('Verified 3 public FQL packages');
         expect(printed()).not.toContain('synthetic-private-location');
     });
 

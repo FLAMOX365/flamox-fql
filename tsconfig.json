@@ -7,6 +7,9 @@
         },
         {
             "path": "./libs/codemirror-lang-fql"
+        },
+        {
+            "path": "./libs/monaco-fql"
         }
     ]
 }

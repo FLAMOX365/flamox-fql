@@ -3,7 +3,7 @@ import { linter } from '@codemirror/lint';
 import { styleTags, tags } from '@lezer/highlight';
 import { fqlCompletionSource } from './completions.js';
 import { fqlDiagnostics } from './diagnostics.js';
-import type { FqlOptions } from './FqlCatalog.js';
+import type { FqlOptions } from './FqlOptions.js';
 import { parser } from './parser.js';
 
 const keywordNodes = parser.nodeSet.types
