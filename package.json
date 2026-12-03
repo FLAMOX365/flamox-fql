@@ -54,7 +54,7 @@
         "update": "yarn upgrade-interactive"
     },
     "devDependencies": {
-        "@commitlint/cli": "21.2.4",
+        "@commitlint/cli": "21.3.0",
         "@commitlint/config-conventional": "21.2.4",
         "@eslint/js": "10.0.1",
         "@nx/eslint": "24.1.0",
