@@ -1,6 +1,6 @@
 # @flamox365/codemirror-lang-fql
 
-[CodeMirror 6](https://codemirror.net) language support for the [Flamenco Query Language (FQL)](https://github.com/FLAMOX365/flamox-fql/blob/main/docs/language.md).
+[CodeMirror 6](https://codemirror.net) language support for the [Flamox Query Language (FQL)](https://github.com/FLAMOX365/flamox-fql/blob/main/docs/language.md).
 
 ```ts
 import { basicSetup, EditorView } from 'codemirror';

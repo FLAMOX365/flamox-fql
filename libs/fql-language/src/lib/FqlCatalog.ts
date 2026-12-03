@@ -10,14 +10,3 @@ export interface FqlCatalog {
         readonly fields: ReadonlyArray<string | { readonly id: string; readonly label?: string }>;
     }>;
 }
-
-/**
- * Selects the editor features of the FQL language support. Completion and diagnostics are on by default.
- *
- * @public
- */
-export interface FqlOptions {
-    readonly catalog?: FqlCatalog;
-    readonly diagnostics?: boolean;
-    readonly completions?: boolean;
-}

@@ -1,18 +1,19 @@
 # FQL — Agent Guide
 
-Nx monorepo for the Flamenco Query Language. Yarn 4 through Corepack; `package.json` is authoritative.
+Nx monorepo for the Flamox Query Language. Yarn 4 through Corepack; `package.json` is authoritative.
 
 | Path                       | Responsibility                                                         |
 | -------------------------- | ---------------------------------------------------------------------- |
 | `libs/fql-language`        | Lexer, parser, validator, formatter. Pure: no framework, no I/O.       |
 | `libs/codemirror-lang-fql` | CodeMirror and Lezer support. Depends only on the core and CodeMirror. |
+| `libs/monaco-fql`          | Monaco Editor support. Depends only on the core and Monaco.            |
 | `docs/language.md`         | Language reference                                                     |
 | `.github/scripts`, `tools` | Release and package checks                                             |
 
 ## Rules
 
-- The core alone decides whether a document is valid. The editor package must not add a second set of validity rules.
-- Change the parser, editor grammar, tests and language reference together. An incompatible change needs a new FQL version; version 1 keeps its meaning.
+- The core alone decides whether a document is valid. Editor packages must not add a second set of validity rules or their own suggestions.
+- Change the parser, both editor grammars, tests and language reference together. An incompatible change needs a new FQL version; version 1 keeps its meaning.
 - Never put product data, catalogs, permissions, SQL or user interface code into these packages.
 - After editing `syntax.grammar`, run `yarn generate` and commit `parser.ts` and `parser.terms.ts`. Do not edit them by hand.
 - Native ESM only. Relative imports end in `.js`.

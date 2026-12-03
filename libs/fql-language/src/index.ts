@@ -1,7 +1,12 @@
+export { completeFql } from './lib/completeFql.js';
 export { FqlError } from './lib/FqlError.js';
 export { formatIdentifier } from './lib/formatIdentifier.js';
 export { FqlLanguage } from './lib/FqlLanguage.js';
 export { fqlKeywords } from './lib/keywords.js';
+export type { FqlCatalog } from './lib/FqlCatalog.js';
+export type { IFqlCompletion } from './lib/IFqlCompletion.js';
+export type { IFqlCompletionOptions } from './lib/IFqlCompletionOptions.js';
+export type { IFqlCompletionResult } from './lib/IFqlCompletionResult.js';
 export type { FqlDocument } from './lib/FqlDocument.js';
 export type { FqlDocumentInput } from './lib/FqlDocument.js';
 export type { IFqlDiagnostic } from './lib/IFqlDiagnostic.js';

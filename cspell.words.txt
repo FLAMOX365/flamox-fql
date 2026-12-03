@@ -1,11 +1,13 @@
+bfnrt
 codemirror
 ebnf
 extensionless
-Flamenco
 FLAMOX
 gsub
 lezer
 mktemp
+monaco
+Monarch
 pipefail
 rawfile
 TREEMAP

@@ -19,7 +19,8 @@
         "skipLibCheck": true,
         "paths": {
             "@flamox365/codemirror-lang-fql": ["./libs/codemirror-lang-fql/src/index.ts"],
-            "@flamox365/fql-language": ["./libs/fql-language/src/index.ts"]
+            "@flamox365/fql-language": ["./libs/fql-language/src/index.ts"],
+            "@flamox365/monaco-fql": ["./libs/monaco-fql/src/index.ts"]
         }
     },
     "exclude": ["node_modules", "tmp"]
