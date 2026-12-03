@@ -1,0 +1,44 @@
+{
+    "$schema": "./node_modules/nx/schemas/nx-schema.json",
+    "tui": {
+        "enabled": false
+    },
+    "neverConnectToCloud": true,
+    "namedInputs": {
+        "default": ["{projectRoot}/**/*", "sharedGlobals"],
+        "production": [
+            "default",
+            "!{projectRoot}/eslint.config.mjs",
+            "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
+            "!{projectRoot}/tsconfig.spec.json",
+            "!{projectRoot}/vitest.config.mjs"
+        ],
+        "sharedGlobals": ["{workspaceRoot}/LICENSE", "{workspaceRoot}/tsconfig.base.json"]
+    },
+    "plugins": [
+        {
+            "plugin": "@nx/eslint/plugin",
+            "options": {
+                "targetName": "lint"
+            }
+        },
+        {
+            "plugin": "@nx/vitest",
+            "options": {
+                "testMode": "run",
+                "testTargetName": "test"
+            },
+            "include": ["libs/**/*"]
+        }
+    ],
+    "targetDefaults": {
+        "@nx/js:tsc": {
+            "cache": true,
+            "dependsOn": ["^build"],
+            "inputs": ["production", "^production"]
+        }
+    },
+    "analytics": false,
+    "defaultBase": "main",
+    "parallel": 1
+}

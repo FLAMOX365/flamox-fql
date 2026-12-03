@@ -1,0 +1,58 @@
+{
+    "name": "codemirror-lang-fql",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/codemirror-lang-fql/src",
+    "projectType": "library",
+    "tags": ["lib"],
+    "targets": {
+        "generate": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": [
+                "{projectRoot}/src/lib/syntax.grammar",
+                {
+                    "externalDependencies": ["@lezer/generator"]
+                }
+            ],
+            "outputs": ["{projectRoot}/src/lib/parser.ts", "{projectRoot}/src/lib/parser.terms.ts"],
+            "options": {
+                "command": "lezer-generator src/lib/syntax.grammar --output src/lib/parser.ts --typeScript",
+                "cwd": "libs/codemirror-lang-fql"
+            }
+        },
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/codemirror-lang-fql",
+                "tsConfig": "libs/codemirror-lang-fql/tsconfig.lib.json",
+                "packageJson": "libs/codemirror-lang-fql/package.json",
+                "main": "libs/codemirror-lang-fql/src/index.ts",
+                "assets": [
+                    "libs/codemirror-lang-fql/*.md",
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    }
+                ]
+            },
+            "dependsOn": ["^build", "generate"]
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "tsc --noEmit -p libs/codemirror-lang-fql/tsconfig.spec.json"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/codemirror-lang-fql"
+            }
+        }
+    }
+}

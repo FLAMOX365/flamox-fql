@@ -1,0 +1,59 @@
+{
+    "name": "@flamox365/codemirror-lang-fql",
+    "version": "0.0.0",
+    "description": "CodeMirror 6 language support for the Flamenco Query Language (FQL): highlighting, folding, completion and diagnostics.",
+    "keywords": [
+        "fql",
+        "codemirror",
+        "codemirror6",
+        "lezer",
+        "editor",
+        "syntax-highlighting"
+    ],
+    "homepage": "https://github.com/FLAMOX365/flamox-fql#readme",
+    "bugs": {
+        "url": "https://github.com/FLAMOX365/flamox-fql/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/FLAMOX365/flamox-fql.git",
+        "directory": "libs/codemirror-lang-fql"
+    },
+    "license": "MIT",
+    "type": "module",
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "import": "./src/index.js",
+            "default": "./src/index.js"
+        }
+    },
+    "files": [
+        "src/**/*.js",
+        "src/**/*.d.ts",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "dependencies": {
+        "@codemirror/autocomplete": "^6.20.4",
+        "@codemirror/language": "^6.13.1",
+        "@codemirror/lint": "^6.9.8",
+        "@flamox365/fql-language": "workspace:^",
+        "@lezer/highlight": "^1.2.5",
+        "@lezer/lr": "^1.4.12"
+    },
+    "devDependencies": {
+        "@codemirror/state": "^6.7.6",
+        "@lezer/generator": "^1.8.1"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "public"
+    }
+}

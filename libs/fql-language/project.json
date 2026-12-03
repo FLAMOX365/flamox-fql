@@ -1,0 +1,42 @@
+{
+    "name": "fql-language",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/fql-language/src",
+    "projectType": "library",
+    "tags": ["lib"],
+    "targets": {
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/fql-language",
+                "tsConfig": "libs/fql-language/tsconfig.lib.json",
+                "packageJson": "libs/fql-language/package.json",
+                "main": "libs/fql-language/src/index.ts",
+                "assets": [
+                    "libs/fql-language/*.md",
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    }
+                ]
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "tsc --noEmit -p libs/fql-language/tsconfig.spec.json"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/fql-language"
+            }
+        }
+    }
+}

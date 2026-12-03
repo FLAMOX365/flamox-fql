@@ -1,0 +1,49 @@
+{
+    "name": "@flamox365/fql-language",
+    "version": "0.0.0",
+    "description": "Pure, deterministic parser, validator and formatter for the Flamenco Query Language (FQL).",
+    "keywords": [
+        "fql",
+        "query-language",
+        "parser",
+        "formatter",
+        "reporting"
+    ],
+    "homepage": "https://github.com/FLAMOX365/flamox-fql#readme",
+    "bugs": {
+        "url": "https://github.com/FLAMOX365/flamox-fql/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/FLAMOX365/flamox-fql.git",
+        "directory": "libs/fql-language"
+    },
+    "license": "MIT",
+    "type": "module",
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "import": "./src/index.js",
+            "default": "./src/index.js"
+        }
+    },
+    "files": [
+        "src/**/*.js",
+        "src/**/*.d.ts",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "dependencies": {
+        "zod": "^4.6.7"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "public"
+    }
+}

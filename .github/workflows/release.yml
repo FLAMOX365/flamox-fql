@@ -1,0 +1,134 @@
+# cspell:ignore pipefail
+name: Release FQL packages
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+        inputs:
+            specifier:
+                description: Version increment
+                type: choice
+                required: true
+                default: patch
+                options: [patch, minor, major]
+            source_sha:
+                description: Exact merge source required by the automatic dependency release request
+                type: string
+                required: false
+                default: ''
+
+permissions: {}
+
+concurrency:
+    group: fql-release
+    cancel-in-progress: false
+
+defaults:
+    run:
+        shell: bash
+
+jobs:
+    prepare:
+        if: >-
+            ${{ github.repository == 'FLAMOX365/flamox-fql' &&
+                github.event.repository.private == false && github.ref == 'refs/heads/main' }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        outputs:
+            version: ${{ steps.version.outputs.version }}
+            artifact: fql-release-${{ github.run_id }}-${{ github.run_attempt }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: '24'
+                  package-manager-cache: false
+            - name: Require the immutable public repository
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: node .github/scripts/requirePublicRepository.mjs
+            - name: Require the triggering source to remain current
+              env:
+                  EXPECTED_SOURCE_SHA: ${{ inputs.source_sha }}
+              run: |
+                  set -euo pipefail
+                  if [ -n "$EXPECTED_SOURCE_SHA" ] && [ "$EXPECTED_SOURCE_SHA" != "$GITHUB_SHA" ]; then
+                      echo 'The requested merge source no longer matches this workflow revision.' >&2
+                      exit 1
+                  fi
+                  git fetch origin main --tags
+                  test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+            - name: Select the next version from the existing tags
+              id: version
+              env:
+                  RELEASE_SPECIFIER: ${{ inputs.specifier || 'patch' }}
+              run: node .github/scripts/resolveReleaseVersion.mjs
+
+    verify:
+        needs: prepare
+        permissions:
+            contents: read
+        uses: ./.github/workflows/ci.yml
+        with:
+            release_version: ${{ needs.prepare.outputs.version }}
+            release_artifact: ${{ needs.prepare.outputs.artifact }}
+
+    publish:
+        needs: [prepare, verify]
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        environment: release-main
+        permissions:
+            contents: write
+            packages: write
+        steps:
+            # This job installs no dependencies and runs no package lifecycle scripts.
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: '24'
+                  package-manager-cache: false
+                  registry-url: https://npm.pkg.github.com
+                  scope: '@flamox365'
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: ${{ needs.prepare.outputs.artifact }}
+                  path: ${{ runner.temp }}/fql-release
+            - name: Validate the exact source, package set and tarball bytes
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  node .github/scripts/requirePublicRepository.mjs
+                  node .github/scripts/verifyReleaseCandidate.mjs --directory "$RUNNER_TEMP/fql-release"
+            - name: Check freshness and tag ownership
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: node .github/scripts/publishReleaseCandidate.mjs preflight --directory "$RUNNER_TEMP/fql-release"
+            - name: Tag the verified source revision
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: node .github/scripts/publishReleaseCandidate.mjs tag --directory "$RUNNER_TEMP/fql-release"
+            - name: Publish the verified tarballs without lifecycle scripts
+              env:
+                  NODE_AUTH_TOKEN: ${{ github.token }}
+                  GH_TOKEN: ${{ github.token }}
+              run: node .github/scripts/publishReleaseCandidate.mjs packages --directory "$RUNNER_TEMP/fql-release"
+            - name: Verify every public package version and downloaded integrity
+              env:
+                  NODE_AUTH_TOKEN: ${{ github.token }}
+                  GH_TOKEN: ${{ github.token }}
+              run: node tools/verify-published-packages.mjs --expected-manifest "$RUNNER_TEMP/fql-release/release-candidate.json" --artifacts-dir "$RUNNER_TEMP/fql-release"
+            - name: Announce the verified release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: node .github/scripts/publishReleaseCandidate.mjs release --directory "$RUNNER_TEMP/fql-release"

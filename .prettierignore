@@ -1,0 +1,8 @@
+/dist
+/coverage
+/.nx/cache
+/.nx/workspace-data
+
+# Lezer writes these two files; keep its exact output.
+/libs/codemirror-lang-fql/src/lib/parser.ts
+/libs/codemirror-lang-fql/src/lib/parser.terms.ts

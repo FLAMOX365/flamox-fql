@@ -1,0 +1,54 @@
+@top Document { Header Statement* }
+
+Header { KwFql Number ";" }
+
+Statement {
+  SourceStatement |
+  JoinStatement |
+  FilterStatement |
+  DimensionStatement |
+  MeasureStatement |
+  SortStatement |
+  VisualizationStatement
+}
+
+SourceStatement { KwSource Name KwAs Name (KwName String)? ";" }
+JoinStatement { KwJoin (KwInner | KwLeft) Reference "=" Reference ";" }
+FilterStatement { KwFilter Predicate ";" }
+Predicate { FilterGroup | FilterRule }
+FilterGroup { (KwAnd | KwOr) "(" Predicate ("," Predicate)* ")" }
+FilterRule { Reference (Comparison Scalar | KwIs KwNot? KwNull) }
+Comparison { "=" | "!=" | ">" | ">=" | "<" | "<=" | KwContains }
+Scalar { String | Number | KwTrue | KwFalse }
+
+DimensionStatement { KwDimension (Reference | TimeBucket "(" Reference ")") KwAs Name (KwName String)? ";" }
+TimeBucket { KwDay | KwMonth | KwYear }
+MeasureStatement { KwMeasure Operation "(" (Reference | Name) ")" KwAs Name (KwName String)? ";" }
+Operation { KwCount | KwSum | KwAvg | KwMin | KwMax }
+SortStatement { KwSort Name (KwAsc | KwDesc) ";" }
+VisualizationStatement { KwVisualize ViewKind (KwCategory Name | KwValue Name | KwSeries Name)* ";" }
+ViewKind { KwTable | KwBar | KwLine | KwArea | KwPie | KwDonut | KwPolarArea | KwRadialBar | KwRadar | KwTreemap | KwScatter | KwHeatmap | KwKpi }
+Reference { Name "." Name }
+Name { Identifier | QuotedIdentifier }
+
+@skip { space | LineComment | BlockComment }
+
+@external tokens scanLiterals from "./tokens.js" { String, QuotedIdentifier, BlockComment }
+@external extend { Identifier } specializeKeyword from "./tokens.js" {
+  KwFql, KwSource, KwAs, KwName, KwJoin, KwInner, KwLeft, KwFilter,
+  KwDimension, KwDay, KwMonth, KwYear, KwMeasure, KwCount, KwSum,
+  KwAvg, KwMin, KwMax, KwSort, KwAsc, KwDesc, KwVisualize, KwTable,
+  KwBar, KwLine, KwArea, KwPie, KwDonut, KwPolarArea, KwRadialBar,
+  KwRadar, KwTreemap, KwScatter, KwHeatmap, KwKpi, KwCategory, KwValue, KwSeries,
+  KwAnd, KwOr, KwContains, KwIs, KwNot, KwNull, KwTrue, KwFalse
+}
+
+@tokens {
+  space { @whitespace+ }
+  LineComment { "--" ![\n\r\u2028\u2029]* }
+  Identifier { $[A-Za-z_] $[A-Za-z0-9_]* }
+  Number { "-"? $[0-9]+ ("." $[0-9]+)? ($[eE] $[+-]? $[0-9]+)? }
+  "(" ")" "." "," ";" "=" "!=" ">" ">=" "<" "<="
+}
+
+@detectDelim
