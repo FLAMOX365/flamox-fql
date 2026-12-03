@@ -46,7 +46,7 @@
         "@codemirror/lint": "^6.9.8",
         "@flamox365/fql-language": "workspace:^",
         "@lezer/highlight": "^1.2.5",
-        "@lezer/lr": "^1.4.12"
+        "@lezer/lr": "^1.4.13"
     },
     "devDependencies": {
         "@codemirror/state": "^6.7.6",
