@@ -10,6 +10,14 @@ const ReferenceSchema = z.strictObject({
     field: z.string().min(1).max(64),
 });
 
+export const timeUnits = ['DAY', 'WEEK', 'MONTH', 'QUARTER', 'YEAR'] as const;
+
+/** A period relative to the day on which a query runs. `LAST` and `NEXT` include the current unit. */
+const PeriodSchema = z.union([
+    z.strictObject({ position: z.enum(['THIS', 'PREVIOUS']), unit: z.enum(timeUnits) }),
+    z.strictObject({ position: z.enum(['LAST', 'NEXT']), count: z.number().int().min(1).max(1000), unit: z.enum(timeUnits) }),
+]);
+
 type FilterNode =
     | {
           readonly kind: 'RULE';
@@ -17,6 +25,7 @@ type FilterNode =
           readonly operator: 'EQ' | 'NE' | 'GT' | 'GTE' | 'LT' | 'LTE' | 'CONTAINS' | 'IS_NULL' | 'IS_NOT_NULL';
           readonly value?: string | number | boolean;
       }
+    | { readonly kind: 'PERIOD'; readonly field: z.output<typeof ReferenceSchema>; readonly period: z.output<typeof PeriodSchema> }
     | { readonly kind: 'GROUP'; readonly combinator: 'AND' | 'OR'; readonly children: ReadonlyArray<FilterNode> };
 
 const FilterNodeSchema: z.ZodType<FilterNode> = z.lazy(() =>
@@ -27,6 +36,7 @@ const FilterNodeSchema: z.ZodType<FilterNode> = z.lazy(() =>
             operator: z.enum(['EQ', 'NE', 'GT', 'GTE', 'LT', 'LTE', 'CONTAINS', 'IS_NULL', 'IS_NOT_NULL']),
             value: z.union([z.string(), z.number().finite(), z.boolean()]).optional(),
         }),
+        z.strictObject({ kind: z.literal('PERIOD'), field: ReferenceSchema, period: PeriodSchema }),
         z.strictObject({
             kind: z.literal('GROUP'),
             combinator: z.enum(['AND', 'OR']),
@@ -64,7 +74,7 @@ export const DocumentSchema = z.strictObject({
                 id: AliasSchema,
                 field: ReferenceSchema,
                 name: z.string().trim().min(1).max(80).optional(),
-                bucket: z.enum(['DAY', 'MONTH', 'YEAR']).optional(),
+                bucket: z.enum(timeUnits).optional(),
             }),
         )
         .max(2),
@@ -81,10 +91,14 @@ export const DocumentSchema = z.strictObject({
         .min(1)
         .max(4),
     sort: z.array(z.strictObject({ column: AliasSchema, direction: z.enum(['ASC', 'DESC']) })).max(3),
+    limit: z.number().int().min(1).max(500).optional(),
     visualization: z.strictObject({
         kind: z.enum(['TABLE', 'BAR', 'LINE', 'AREA', 'PIE', 'DONUT', 'POLAR_AREA', 'RADIAL_BAR', 'RADAR', 'TREEMAP', 'SCATTER', 'HEATMAP', 'KPI']),
+        horizontal: z.literal(true).optional(),
+        stacked: z.literal(true).optional(),
         category: AliasSchema.optional(),
         value: AliasSchema.optional(),
+        additionalValues: z.array(AliasSchema).min(1).max(3).optional(),
         series: AliasSchema.optional(),
     }),
 });

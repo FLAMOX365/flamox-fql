@@ -10,7 +10,7 @@ import { fqlKeywords } from './keywords.js';
 
 // #endregion
 
-const statements = ['SOURCE', 'JOIN', 'FILTER', 'DIMENSION', 'MEASURE', 'SORT', 'VISUALIZE'];
+const statements = ['SOURCE', 'JOIN', 'FILTER', 'DIMENSION', 'MEASURE', 'SORT', 'LIMIT', 'VISUALIZE'];
 const namePattern = '(?:`(?:``|[^`])*`|[A-Za-z_][A-Za-z0-9_]*)';
 const referencePattern = new RegExp(`(${namePattern})\\.([A-Za-z_][A-Za-z0-9_]*)?$`, 'u');
 

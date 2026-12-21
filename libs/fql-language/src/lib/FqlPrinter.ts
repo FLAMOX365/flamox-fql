@@ -34,13 +34,16 @@ export class FqlPrinter {
         for (const sort of document.sort) {
             lines.push(`SORT ${formatIdentifier(sort.column)} ${sort.direction};`);
         }
+        if (document.limit !== undefined) {
+            lines.push(`LIMIT ${document.limit};`);
+        }
         const view = document.visualization;
-        let visualization = `VISUALIZE ${view.kind}`;
+        let visualization = `VISUALIZE ${view.kind}${view.horizontal ? ' HORIZONTAL' : ''}${view.stacked ? ' STACKED' : ''}`;
         if (view.category !== undefined) {
             visualization += ` CATEGORY ${formatIdentifier(view.category)}`;
         }
         if (view.value !== undefined) {
-            visualization += ` VALUE ${formatIdentifier(view.value)}`;
+            visualization += ` VALUE ${[view.value, ...(view.additionalValues ?? [])].map((value) => formatIdentifier(value)).join(', ')}`;
         }
         if (view.series !== undefined) {
             visualization += ` SERIES ${formatIdentifier(view.series)}`;
@@ -57,6 +60,12 @@ export class FqlPrinter {
             return `${node.combinator}(\n${children.join(',\n')}\n${closing})`;
         }
         const field = this.reference(node.field);
+        if (node.kind === 'PERIOD') {
+            const { period } = node;
+            return 'count' in period
+                ? `${field} IN ${period.position} ${period.count} ${period.unit}${period.count === 1 ? '' : 'S'}`
+                : `${field} IN ${period.position} ${period.unit}`;
+        }
         if (node.operator === 'IS_NULL') {
             return `${field} IS NULL`;
         }

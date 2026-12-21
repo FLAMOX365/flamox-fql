@@ -82,11 +82,38 @@ export class FqlValidator {
                 diagnostics.push(this.diagnostic('SORT must reference an output alias.', locations?.sort[index]));
             }
         }
+        if (document.limit !== undefined && document.sort.length === 0) {
+            diagnostics.push(this.diagnostic('LIMIT requires a SORT.', locations?.limit));
+        }
+        if (document.limit !== undefined && document.visualization.series !== undefined) {
+            diagnostics.push(this.diagnostic('LIMIT cannot be combined with SERIES.', locations?.limit));
+        }
         const view = document.visualization;
         const dimensions = new Set(document.dimensions.map((item) => item.id));
         const measures = new Set(document.measures.map((item) => item.id));
+        const values = [view.value, ...(view.additionalValues ?? [])];
+        if (view.horizontal && view.kind !== 'BAR') {
+            diagnostics.push(this.diagnostic('HORIZONTAL applies only to BAR.', locations?.visualization));
+        }
+        if (view.stacked && view.kind !== 'BAR' && view.kind !== 'AREA') {
+            diagnostics.push(this.diagnostic('STACKED applies only to BAR and AREA.', locations?.visualization));
+        }
+        if (view.stacked && view.series === undefined && values.length === 1) {
+            diagnostics.push(this.diagnostic('STACKED requires a SERIES or several values.', locations?.visualization));
+        }
+        if (view.additionalValues !== undefined) {
+            if (!['BAR', 'LINE', 'AREA', 'RADAR'].includes(view.kind)) {
+                diagnostics.push(this.diagnostic('Several values are supported only by BAR, LINE, AREA, and RADAR.', locations?.visualization));
+            }
+            if (view.series !== undefined) {
+                diagnostics.push(this.diagnostic('Several values cannot be combined with SERIES.', locations?.visualization));
+            }
+            if (new Set(values).size !== values.length) {
+                diagnostics.push(this.diagnostic('A chart can show each VALUE only once.', locations?.visualization));
+            }
+        }
         if (view.kind !== 'TABLE') {
-            if (view.value === undefined || !measures.has(view.value)) {
+            if (values.some((value) => value === undefined || !measures.has(value))) {
                 diagnostics.push(this.diagnostic('A chart VALUE must reference a measure.', locations?.visualization));
             }
             if (view.kind !== 'KPI' && (view.category === undefined || !dimensions.has(view.category))) {
@@ -160,6 +187,9 @@ export class FqlValidator {
         if (!aliases.has(node.field.source)) {
             diagnostics.push(this.diagnostic('FILTER references an undeclared dataset alias.', location));
         }
+        if (node.kind === 'PERIOD') {
+            return;
+        }
         const isNullCheck = node.operator === 'IS_NULL' || node.operator === 'IS_NOT_NULL';
         if (isNullCheck && node.value !== undefined) {
             diagnostics.push(this.diagnostic('A NULL comparison cannot have a value.', location));
@@ -173,7 +203,7 @@ export class FqlValidator {
     }
 
     private location(locations: IClauseLocations | undefined, section: PropertyKey | undefined, index: PropertyKey | undefined): IFqlToken | undefined {
-        if (section === 'filter' || section === 'visualization') {
+        if (section === 'filter' || section === 'limit' || section === 'visualization') {
             return locations?.[section];
         }
         if (section === 'sources' || section === 'joins' || section === 'dimensions' || section === 'measures' || section === 'sort') {

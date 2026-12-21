@@ -337,4 +337,159 @@ VISUALIZE TABLE;`;
         // assert
         expect(format).toThrow(FqlError);
     });
+
+    describe('relative periods', () => {
+        it.each([
+            ['IN THIS YEAR', { position: 'THIS', unit: 'YEAR' }, 'IN THIS YEAR'],
+            ['in previous quarter', { position: 'PREVIOUS', unit: 'QUARTER' }, 'IN PREVIOUS QUARTER'],
+            ['IN LAST 30 DAYS', { position: 'LAST', count: 30, unit: 'DAY' }, 'IN LAST 30 DAYS'],
+            ['IN NEXT 1 WEEKS', { position: 'NEXT', count: 1, unit: 'WEEK' }, 'IN NEXT 1 WEEK'],
+        ])('reads and prints %s', (text, period, canonical) => {
+            // act
+            const { document, diagnostics } = language.parse(count(`FILTER o.createdAt ${text};`));
+
+            // assert
+            expect(diagnostics).toEqual([]);
+            expect(document?.filter).toEqual({ kind: 'PERIOD', field: { source: 'o', field: 'createdAt' }, period });
+            expect(language.format(document as FqlDocument)).toContain(`FILTER o.createdAt ${canonical};`);
+            expect(language.parse(language.format(document as FqlDocument)).document).toEqual(document);
+        });
+
+        it.each(['IN LAST DAYS', 'IN LAST 0 DAYS', 'IN LAST 1.5 DAYS', 'IN LAST 1001 DAYS', 'IN THIS 3 YEARS', 'IN THIS YEARS', 'IN "2026"'])(
+            'rejects the incomplete or unbounded period %s',
+            (text) => {
+                // act
+                const { document, diagnostics } = language.parse(count(`FILTER o.createdAt ${text};`));
+
+                // assert
+                expect(document).toBeNull();
+                expect(diagnostics[0]?.code).toBe('FQL_SYNTAX');
+            },
+        );
+
+        it('rejects a period of an undeclared source inside a group', () => {
+            // act
+            const { document, diagnostics } = language.parse(count('FILTER AND(x.createdAt IN THIS YEAR);'));
+
+            // assert
+            expect(document).toBeNull();
+            expect(diagnostics[0]?.message).toBe('FILTER references an undeclared dataset alias.');
+        });
+    });
+
+    it.each(['DAY', 'WEEK', 'MONTH', 'QUARTER', 'YEAR'] as const)('round-trips the time bucket %s', (bucket) => {
+        // act
+        const { document } = language.parse(count(`DIMENSION ${bucket}(o.createdAt) AS created;`));
+
+        // assert
+        expect(document?.dimensions[0]?.bucket).toBe(bucket);
+        expect(language.parse(language.format(document as FqlDocument)).document).toEqual(document);
+    });
+
+    it('keeps names spelled like the keywords of later releases valid', () => {
+        // arrange
+        const source = `FQL 1; SOURCE orders AS last; FILTER last.this = "in"; DIMENSION last.week AS quarter;
+MEASURE COUNT(last) AS limit; SORT limit DESC; VISUALIZE BAR CATEGORY quarter VALUE limit;`;
+
+        // act
+        const { document, diagnostics } = language.parse(source);
+
+        // assert
+        expect(diagnostics).toEqual([]);
+        expect(document?.dimensions[0]).toEqual({ id: 'quarter', field: { source: 'last', field: 'week' } });
+        expect(language.parse(language.format(document as FqlDocument)).document).toEqual(document);
+    });
+
+    describe('chart options', () => {
+        const measures = 'DIMENSION o.status AS status; DIMENSION o.region AS region; MEASURE SUM(o.amount) AS revenue;';
+
+        it('reads several values and modifiers in any order and prints them canonically', () => {
+            // act
+            const { document, diagnostics } = language.parse(
+                count(`${measures} VISUALIZE BAR STACKED HORIZONTAL VALUE total, revenue CATEGORY status;`, false),
+            );
+
+            // assert
+            expect(diagnostics).toEqual([]);
+            expect(document?.visualization).toEqual({
+                kind: 'BAR',
+                horizontal: true,
+                stacked: true,
+                category: 'status',
+                value: 'total',
+                additionalValues: ['revenue'],
+            });
+            expect(language.format(document as FqlDocument)).toContain('VISUALIZE BAR HORIZONTAL STACKED CATEGORY status VALUE total, revenue;');
+            expect(language.parse(language.format(document as FqlDocument)).document).toEqual(document);
+        });
+
+        it.each([
+            ['LINE HORIZONTAL CATEGORY status VALUE total', 'HORIZONTAL applies only to BAR.'],
+            ['TABLE STACKED', 'STACKED applies only to BAR and AREA.'],
+            ['LINE STACKED CATEGORY status VALUE total SERIES region', 'STACKED applies only to BAR and AREA.'],
+            ['BAR STACKED CATEGORY status VALUE total', 'STACKED requires a SERIES or several values.'],
+            ['TREEMAP CATEGORY status VALUE total, revenue', 'Several values are supported only by BAR, LINE, AREA, and RADAR.'],
+            ['BAR CATEGORY status VALUE total, revenue SERIES region', 'Several values cannot be combined with SERIES.'],
+            ['BAR CATEGORY status VALUE total, total', 'A chart can show each VALUE only once.'],
+            ['BAR CATEGORY status VALUE total, region', 'A chart VALUE must reference a measure.'],
+        ])('rejects %s', (visualization, message) => {
+            // act
+            const { document, diagnostics } = language.parse(count(`${measures} VISUALIZE ${visualization};`, false));
+
+            // assert
+            expect(document).toBeNull();
+            expect(diagnostics.map((diagnostic) => diagnostic.message)).toContain(message);
+        });
+
+        it('rejects a repeated modifier', () => {
+            expect(language.parse(count(`${measures} VISUALIZE BAR STACKED STACKED CATEGORY status VALUE total;`, false)).diagnostics[0]?.message).toBe(
+                'STACKED can appear only once.',
+            );
+        });
+    });
+
+    describe('limit', () => {
+        it('round-trips a limit behind the sorting', () => {
+            // act
+            const { document, diagnostics } = language.parse(count('LIMIT 10; SORT total DESC;'));
+
+            // assert
+            expect(diagnostics).toEqual([]);
+            expect(document?.limit).toBe(10);
+            expect(language.format(document as FqlDocument)).toContain('SORT total DESC;\nLIMIT 10;\nVISUALIZE TABLE;');
+        });
+
+        it.each([
+            ['LIMIT 10;', 'LIMIT requires a SORT.'],
+            ['SORT total DESC; LIMIT 0;', 'LIMIT requires a whole number between 1 and 500.'],
+            ['SORT total DESC; LIMIT 501;', 'LIMIT requires a whole number between 1 and 500.'],
+            ['SORT total DESC; LIMIT 5; LIMIT 6;', 'LIMIT can appear only once.'],
+        ])('rejects %s', (statements, message) => {
+            // act
+            const { document, diagnostics } = language.parse(count(statements));
+
+            // assert
+            expect(document).toBeNull();
+            expect(diagnostics[0]?.message).toBe(message);
+        });
+
+        it('rejects a limit that would cut off parts of a series', () => {
+            // act
+            const { document, diagnostics } = language.parse(
+                count(
+                    'DIMENSION o.status AS status; DIMENSION o.region AS region; SORT total DESC; LIMIT 10; VISUALIZE BAR CATEGORY status VALUE total SERIES region;',
+                    false,
+                ),
+            );
+
+            // assert
+            expect(document).toBeNull();
+            expect(diagnostics[0]?.message).toBe('LIMIT cannot be combined with SERIES.');
+        });
+    });
 });
+
+/** Builds a query that counts orders, as a table unless the statements bring their own visualization. */
+function count(statements: string, table = true): string {
+    return `FQL 1; SOURCE orders AS o; MEASURE COUNT(o) AS total; ${statements}${table ? ' VISUALIZE TABLE;' : ''}`;
+}

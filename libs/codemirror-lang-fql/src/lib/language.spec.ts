@@ -74,6 +74,25 @@ VISUALIZE PIE CATEGORY month VALUE total;`;
         expect(errors).toEqual([]);
     });
 
+    it.each([
+        'DIMENSION QUARTER(o.createdAt) AS quarter; VISUALIZE BAR HORIZONTAL STACKED CATEGORY quarter VALUE total, revenue;',
+        'DIMENSION WEEK(o.createdAt) AS week; SORT total DESC; LIMIT 10; VISUALIZE BAR CATEGORY week VALUE total;',
+        'FILTER OR(o.createdAt IN THIS YEAR, o.createdAt IN PREVIOUS WEEK, o.createdAt IN LAST 30 DAYS, o.createdAt IN NEXT 1 QUARTER); VISUALIZE TABLE;',
+        // Names spelled like the new keywords stay names.
+        'DIMENSION o.last AS week; SORT week ASC; VISUALIZE BAR CATEGORY week VALUE total;',
+    ])('keeps the incremental grammar aligned with the core: %s', (statements) => {
+        const source = `FQL 1; SOURCE orders AS o; MEASURE COUNT(o) AS total; MEASURE SUM(o.amount) AS revenue; ${statements}`;
+        const errors: string[] = [];
+        parser.parse(source).iterate({
+            enter: (node) => {
+                if (node.type.isError) errors.push(node.name);
+            },
+        });
+
+        expect(fqlDiagnostics(source)).toEqual([]);
+        expect(errors).toEqual([]);
+    });
+
     it.each(['DONUT', 'POLAR_AREA', 'RADIAL_BAR', 'RADAR', 'TREEMAP', 'SCATTER', 'HEATMAP'])(
         'recognizes the %s visualization in the incremental grammar',
         (kind) => {

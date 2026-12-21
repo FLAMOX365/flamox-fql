@@ -9,6 +9,7 @@ Statement {
   DimensionStatement |
   MeasureStatement |
   SortStatement |
+  LimitStatement |
   VisualizationStatement
 }
 
@@ -17,16 +18,19 @@ JoinStatement { KwJoin (KwInner | KwLeft) Reference "=" Reference ";" }
 FilterStatement { KwFilter Predicate ";" }
 Predicate { FilterGroup | FilterRule }
 FilterGroup { (KwAnd | KwOr) "(" Predicate ("," Predicate)* ")" }
-FilterRule { Reference (Comparison Scalar | KwIs KwNot? KwNull) }
+FilterRule { Reference (Comparison Scalar | KwIs KwNot? KwNull | KwIn Period) }
+Period { (KwThis | KwPrevious) PeriodUnit | (KwLast | KwNext) Number PeriodUnit }
+PeriodUnit { KwDay | KwWeek | KwMonth | KwQuarter | KwYear | KwDays | KwWeeks | KwMonths | KwQuarters | KwYears }
 Comparison { "=" | "!=" | ">" | ">=" | "<" | "<=" | KwContains }
 Scalar { String | Number | KwTrue | KwFalse }
 
 DimensionStatement { KwDimension (Reference | TimeBucket "(" Reference ")") KwAs Name (KwName String)? ";" }
-TimeBucket { KwDay | KwMonth | KwYear }
+TimeBucket { KwDay | KwWeek | KwMonth | KwQuarter | KwYear }
 MeasureStatement { KwMeasure Operation "(" (Reference | Name) ")" KwAs Name (KwName String)? ";" }
 Operation { KwCount | KwSum | KwAvg | KwMin | KwMax }
 SortStatement { KwSort Name (KwAsc | KwDesc) ";" }
-VisualizationStatement { KwVisualize ViewKind (KwCategory Name | KwValue Name | KwSeries Name)* ";" }
+LimitStatement { KwLimit Number ";" }
+VisualizationStatement { KwVisualize ViewKind (KwHorizontal | KwStacked)* (KwCategory Name | KwValue Name ("," Name)* | KwSeries Name)* ";" }
 ViewKind { KwTable | KwBar | KwLine | KwArea | KwPie | KwDonut | KwPolarArea | KwRadialBar | KwRadar | KwTreemap | KwScatter | KwHeatmap | KwKpi }
 Reference { Name "." Name }
 Name { Identifier | QuotedIdentifier }
@@ -36,11 +40,11 @@ Name { Identifier | QuotedIdentifier }
 @external tokens scanLiterals from "./tokens.js" { String, QuotedIdentifier, BlockComment }
 @external extend { Identifier } specializeKeyword from "./tokens.js" {
   KwFql, KwSource, KwAs, KwName, KwJoin, KwInner, KwLeft, KwFilter,
-  KwDimension, KwDay, KwMonth, KwYear, KwMeasure, KwCount, KwSum,
-  KwAvg, KwMin, KwMax, KwSort, KwAsc, KwDesc, KwVisualize, KwTable,
+  KwDimension, KwDay, KwWeek, KwMonth, KwQuarter, KwYear, KwDays, KwWeeks, KwMonths, KwQuarters, KwYears, KwMeasure, KwCount, KwSum,
+  KwAvg, KwMin, KwMax, KwSort, KwAsc, KwDesc, KwLimit, KwVisualize, KwTable,
   KwBar, KwLine, KwArea, KwPie, KwDonut, KwPolarArea, KwRadialBar,
-  KwRadar, KwTreemap, KwScatter, KwHeatmap, KwKpi, KwCategory, KwValue, KwSeries,
-  KwAnd, KwOr, KwContains, KwIs, KwNot, KwNull, KwTrue, KwFalse
+  KwRadar, KwTreemap, KwScatter, KwHeatmap, KwKpi, KwHorizontal, KwStacked, KwCategory, KwValue, KwSeries,
+  KwAnd, KwOr, KwContains, KwIs, KwIn, KwThis, KwPrevious, KwLast, KwNext, KwNot, KwNull, KwTrue, KwFalse
 }
 
 @tokens {
