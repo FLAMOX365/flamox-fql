@@ -21,7 +21,7 @@ function labels(source: string) {
 
 describe('FQL completion', () => {
     it('suggests statements at the start of a statement', () => {
-        expect(labels('FQL 1;\nSO')).toEqual(['SOURCE', 'JOIN', 'FILTER', 'DIMENSION', 'MEASURE', 'SORT', 'VISUALIZE']);
+        expect(labels('FQL 1;\nSO')).toEqual(['SOURCE', 'JOIN', 'FILTER', 'DIMENSION', 'MEASURE', 'SORT', 'LIMIT', 'VISUALIZE']);
     });
 
     it('suggests sources with their labels and quotes special names', () => {
@@ -65,6 +65,6 @@ describe('FQL completion', () => {
 
     it('stays quiet without a started word unless the user asks', () => {
         expect(complete('FQL 1; ', false)).toBeNull();
-        expect(complete('FQL 1; S', false)?.items).toHaveLength(7);
+        expect(complete('FQL 1; S', false)?.items).toHaveLength(8);
     });
 });
